@@ -27,17 +27,19 @@ export class NodeItem extends vscode.TreeItem {
     const label = [node.col1, node.col2].filter((p) => p && p.trim() !== '').join('.');
     super(label || node.id.key, vscode.TreeItemCollapsibleState.None);
     this.description = node.col3 || undefined;
-    this.contextValue = 'jakartaeeNode';
-    this.tooltip = new vscode.MarkdownString(
-      [
-        `**${node.id.layer}** \`${node.id.key}\``,
-        node.location?.file ? `${node.location.file}:${node.location.line}` : undefined,
-        node.col3 ? `\`${node.col3}\`` : undefined,
-      ]
-        .filter(Boolean)
-        .join('\n\n'),
-    );
-    this.iconPath = new vscode.ThemeIcon(iconForLayer(node.id.layer));
+    this.contextValue = node.sql ? 'jakartaeeSql' : 'jakartaeeNode';
+    const md = new vscode.MarkdownString();
+    md.appendMarkdown(`**${node.id.layer}** \`${node.id.key}\`\n\n`);
+    if (node.location?.file) {
+      md.appendMarkdown(`${node.location.file}:${node.location.line}\n\n`);
+    }
+    if (node.sql) {
+      md.appendCodeblock(node.sql, 'sql');
+    } else if (node.col3) {
+      md.appendMarkdown(`\`${node.col3}\``);
+    }
+    this.tooltip = md;
+    this.iconPath = new vscode.ThemeIcon(node.sql ? 'code' : iconForLayer(node.id.layer));
     if (node.location?.file) {
       this.resourceUri = vscode.Uri.file(node.location.file);
     }
@@ -88,6 +90,7 @@ export class JakartaEeTreeProvider implements vscode.TreeDataProvider<JakartaTre
             col2: n.col2,
             col3: n.col3,
             location: n.location,
+            sql: n.sql,
           }),
       );
     }

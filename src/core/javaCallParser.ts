@@ -9,6 +9,7 @@ import {
   type Crud,
   type JakartaModel,
 } from './model';
+import { oneLine } from './sqlRender';
 import { crudFromTag, tableCruds } from './sqlTableExtractor';
 
 const PACKAGE = /^\s*package\s+([\w.]+)\s*;/m;
@@ -224,8 +225,11 @@ function contributeService(model: JakartaModel, info: TypeInfo, file: string): v
 function contributeDao(model: JakartaModel, info: TypeInfo, file: string): void {
   for (const method of info.methods) {
     const did = daoId(info.simpleName, method.name);
-    const sql = method.annotationSql == null ? '' : compact(method.annotationSql, 120);
-    model.put(graphNode(did, info.simpleName, method.label, sql, location(file, method.line)));
+    const fullSql = method.annotationSql?.trim() ? method.annotationSql : undefined;
+    const preview = fullSql ? oneLine(fullSql, 120) : '';
+    model.put(
+      graphNode(did, info.simpleName, method.label, preview, location(file, method.line), fullSql),
+    );
     for (const key of method.sqlSessionKeys) {
       const stmt = key.includes('.') ? key.substring(key.lastIndexOf('.') + 1) : key;
       const type = key.includes('.')
@@ -458,14 +462,6 @@ function decapitalize(name: string): string {
     return name;
   }
   return name.charAt(0).toLowerCase() + name.substring(1);
-}
-
-function compact(sql: string, max: number): string {
-  const one = sql.replace(/\s+/g, ' ').trim();
-  if (one.length <= max) {
-    return one;
-  }
-  return `${one.substring(0, max - 1)}…`;
 }
 
 function unescape(s: string): string {

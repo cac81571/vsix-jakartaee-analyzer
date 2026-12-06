@@ -45,6 +45,25 @@ export function activate(context: vscode.ExtensionContext): void {
         await openNode(item.node);
       }
     }),
+    vscode.commands.registerCommand('jakartaee.showSql', async (item?: NodeItem) => {
+      const sql = sqlOf(item);
+      if (!sql) {
+        return;
+      }
+      const doc = await vscode.workspace.openTextDocument({ language: 'sql', content: `${sql}\n` });
+      await vscode.window.showTextDocument(doc, {
+        preview: true,
+        viewColumn: vscode.ViewColumn.Beside,
+      });
+    }),
+    vscode.commands.registerCommand('jakartaee.copySql', async (item?: NodeItem) => {
+      const sql = sqlOf(item);
+      if (!sql) {
+        return;
+      }
+      await vscode.env.clipboard.writeText(sql);
+      vscode.window.setStatusBarMessage('SQL copied', 2000);
+    }),
     treeView.onDidChangeSelection((e) => {
       const item = e.selection[0] as NodeItem | undefined;
       if (item instanceof NodeItem) {
@@ -121,6 +140,14 @@ async function analyzeActiveFile(
       }
     },
   );
+}
+
+function sqlOf(item?: NodeItem): string | undefined {
+  if (!(item instanceof NodeItem)) {
+    return undefined;
+  }
+  const sql = item.node.sql?.trim();
+  return sql || undefined;
 }
 
 async function openNode(node: { location: { file: string | null; line: number } | null }): Promise<void> {

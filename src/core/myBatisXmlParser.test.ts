@@ -34,6 +34,10 @@ describe('MyBatisXmlParser', () => {
     expect(select.crud).toBe('R');
     expect(select.tables.has('sales.orders')).toBe(true);
     expect(select.tables.has('sales.customers')).toBe(true);
+    expect(select.sql).toMatch(/FROM sales\.orders o/i);
+    expect(select.sql).toMatch(/INNER JOIN sales\.customers/i);
+    expect(select.daoNode.sql).toBe(select.sql);
+    expect(select.sql.includes('<include')).toBe(false);
 
     const insert = statements.find((s) => s.id === 'insertOrder')!;
     expect(insert.crud).toBe('C');

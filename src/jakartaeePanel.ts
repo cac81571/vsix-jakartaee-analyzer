@@ -14,6 +14,7 @@ export interface SerializedNode {
   col2: string;
   col3: string;
   location: { file: string | null; line: number } | null;
+  sql?: string;
 }
 
 export interface PanelSnapshot {
@@ -42,6 +43,7 @@ function serialize(node: GraphNode): SerializedNode {
     location: node.location
       ? { file: node.location.file, line: node.location.line }
       : null,
+    sql: node.sql,
   };
 }
 

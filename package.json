@@ -2,7 +2,7 @@
   "name": "jakartaee-analyzer",
   "displayName": "JakartaEE Analyzer",
   "description": "Trace Jakarta EE call chains: XHTML → Bean → Service → DAO → Table",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "local",
   "engines": {
     "vscode": "^1.85.0"
@@ -32,6 +32,15 @@
         "command": "jakartaee.openNode",
         "title": "Open Node",
         "icon": "$(go-to-file)"
+      },
+      {
+        "command": "jakartaee.showSql",
+        "title": "Show SQL in Editor",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "jakartaee.copySql",
+        "title": "Copy SQL"
       }
     ],
     "viewsContainers": {
@@ -67,13 +76,42 @@
       "view/item/context": [
         {
           "command": "jakartaee.openNode",
-          "when": "view == jakartaeeExplorer && viewItem == jakartaeeNode",
-          "group": "inline"
+          "when": "view == jakartaeeExplorer && viewItem =~ /^jakartaee(Node|Sql)$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "jakartaee.showSql",
+          "when": "view == jakartaeeExplorer && viewItem == jakartaeeSql",
+          "group": "inline@2"
         },
         {
           "command": "jakartaee.openNode",
-          "when": "view == jakartaeeExplorer && viewItem == jakartaeeNode",
-          "group": "navigation"
+          "when": "view == jakartaeeExplorer && viewItem =~ /^jakartaee(Node|Sql)$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "jakartaee.showSql",
+          "when": "view == jakartaeeExplorer && viewItem == jakartaeeSql",
+          "group": "1_sql@1"
+        },
+        {
+          "command": "jakartaee.copySql",
+          "when": "view == jakartaeeExplorer && viewItem == jakartaeeSql",
+          "group": "1_sql@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "jakartaee.showSql",
+          "when": "false"
+        },
+        {
+          "command": "jakartaee.copySql",
+          "when": "false"
+        },
+        {
+          "command": "jakartaee.openNode",
+          "when": "false"
         }
       ]
     }

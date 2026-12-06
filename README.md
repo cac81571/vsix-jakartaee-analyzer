@@ -11,6 +11,7 @@ Ported from the jcode desktop app’s JakartaEE tab. The sidebar uses a standard
 - **Filter** — select a node to filter upstream/downstream
 - **Clear Filter** — restore the file-scoped view
 - **Open** — use the inline go-to icon or context menu **Open Node**
+- **Assembled SQL** — MyBatis `<include>` / `<where>` / `<trim>` / `<foreach>` are expanded; hover a DAO node for a SQL tooltip; **Show SQL in Editor** / **Copy SQL** from the context menu
 
 ## Setup
 
@@ -32,7 +33,7 @@ npm run package
 ## Install VSIX
 
 ```bash
-code --install-extension jakartaee-analyzer-0.3.0.vsix
+code --install-extension jakartaee-analyzer-0.4.0.vsix
 ```
 
 ## Commands
@@ -40,6 +41,7 @@ code --install-extension jakartaee-analyzer-0.3.0.vsix
 - `jakartaee.analyzeActiveFile`
 - `jakartaee.clearFilter`
 - `jakartaee.openNode`
+- `jakartaee.showSql` / `jakartaee.copySql` (DAO nodes with SQL)
 
 ## Notes
 

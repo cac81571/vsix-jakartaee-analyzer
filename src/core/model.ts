@@ -21,6 +21,8 @@ export interface GraphNode {
   col2: string;
   col3: string;
   location: Location | null;
+  /** Full assembled SQL (MyBatis / annotation), when available. */
+  sql?: string;
 }
 
 export interface Edge {
@@ -46,14 +48,19 @@ export function graphNode(
   col2: string | null | undefined,
   col3: string | null | undefined,
   loc: Location | null,
+  sql?: string | null,
 ): GraphNode {
-  return {
+  const node: GraphNode = {
     id,
     col1: col1 ?? '',
     col2: col2 ?? '',
     col3: col3 ?? '',
     location: loc,
   };
+  if (sql != null && sql.trim() !== '') {
+    node.sql = sql;
+  }
+  return node;
 }
 
 export function xhtmlId(fileName: string, bean: string, method: string, button: string | null | undefined): NodeId {
@@ -74,6 +81,18 @@ export function daoId(type: string, method: string): NodeId {
 
 export function tableId(table: string, crud: Crud): NodeId {
   return { layer: 'TABLE', key: `${table}|${crud}` };
+}
+
+function preferSql(
+  previous: string | undefined,
+  next: string | undefined,
+): string | undefined {
+  if (next && next.trim() !== '') {
+    if (!previous || previous.trim() === '' || next.length >= previous.length) {
+      return next;
+    }
+  }
+  return previous && previous.trim() !== '' ? previous : next;
 }
 
 function preferMethodLabel(previous: string, next: string): string {
@@ -109,6 +128,7 @@ export class JakartaModel {
     }
     const col2 = preferMethodLabel(previous.col2, node.col2);
     const col3 = previous.col3.trim() !== '' ? previous.col3 : node.col3;
+    const sql = preferSql(previous.sql, node.sql);
     const loc =
       previous.location != null && previous.location.file != null
         ? previous.location
@@ -117,16 +137,20 @@ export class JakartaModel {
       (previous.col3.trim() === '' && node.col3.trim() !== '') ||
       previous.location == null ||
       previous.location.file == null ||
-      col2 !== previous.col2
+      col2 !== previous.col2 ||
+      (sql && sql !== previous.sql)
     ) {
       this.nodes.set(
         key,
-        graphNode(node.id, previous.col1, col2, col3, loc ?? node.location),
+        graphNode(node.id, previous.col1, col2, col3, loc ?? node.location, sql),
       );
       return;
     }
     if (node.col3.trim() !== '' && previous.col3.trim() === '') {
-      this.nodes.set(key, graphNode(previous.id, previous.col1, col2, node.col3, loc));
+      this.nodes.set(
+        key,
+        graphNode(previous.id, previous.col1, col2, node.col3, loc, sql),
+      );
     }
   }
 
@@ -141,7 +165,11 @@ export class JakartaModel {
       return;
     }
     const col3 = node.col3.trim() !== '' ? node.col3 : previous.col3;
-    this.nodes.set(key, graphNode(node.id, node.col1, node.col2, col3, node.location));
+    const sql = preferSql(node.sql, previous.sql);
+    this.nodes.set(
+      key,
+      graphNode(node.id, node.col1, node.col2, col3, node.location, sql),
+    );
   }
 
   alias(from: NodeId | null | undefined, to: NodeId | null | undefined): void {
