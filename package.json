@@ -1,0 +1,96 @@
+{
+  "name": "jakartaee-analyzer",
+  "displayName": "JakartaEE Analyzer",
+  "description": "Trace Jakarta EE call chains: XHTML → Bean → Service → DAO → Table",
+  "version": "0.3.0",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:jakartaeeExplorer",
+    "onCommand:jakartaee.analyzeActiveFile",
+    "onCommand:jakartaee.clearFilter"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "jakartaee.analyzeActiveFile",
+        "title": "JakartaEE: Analyze Active File",
+        "icon": "$(search)"
+      },
+      {
+        "command": "jakartaee.clearFilter",
+        "title": "JakartaEE: Clear Filter",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "jakartaee.openNode",
+        "title": "Open Node",
+        "icon": "$(go-to-file)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "jakartaee",
+          "title": "JakartaEE",
+          "icon": "media/jakartaee.svg"
+        }
+      ]
+    },
+    "views": {
+      "jakartaee": [
+        {
+          "id": "jakartaeeExplorer",
+          "name": "Call Graph"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "jakartaee.analyzeActiveFile",
+          "when": "view == jakartaeeExplorer",
+          "group": "navigation"
+        },
+        {
+          "command": "jakartaee.clearFilter",
+          "when": "view == jakartaeeExplorer",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "jakartaee.openNode",
+          "when": "view == jakartaeeExplorer && viewItem == jakartaeeNode",
+          "group": "inline"
+        },
+        {
+          "command": "jakartaee.openNode",
+          "when": "view == jakartaeeExplorer && viewItem == jakartaeeNode",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "vsce package --allow-missing-repository --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.3.3",
+    "vitest": "^2.1.0"
+  }
+}
